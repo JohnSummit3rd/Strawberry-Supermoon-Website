@@ -5,7 +5,7 @@ export type Reference = {
   year: string;
   title: string;
   site: string;
-  sponsor?: string;
+  sponsor?: string | null;
   url: string;
 };
 

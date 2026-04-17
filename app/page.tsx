@@ -5,6 +5,7 @@ import { Newsreader, Inter } from "next/font/google";
 import { useInView } from "react-intersection-observer";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { ReactNode } from "react";
 
 
 const newsreader = Newsreader({
@@ -35,7 +36,12 @@ const item: Variants = {
   },
 };
 
-const FadeIn = ({ children }) => {
+type FadeInProps = {
+  children: ReactNode;
+};
+
+
+const FadeIn = ({ children }: FadeInProps) => {
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.2 });
 
   return (
@@ -50,28 +56,31 @@ const FadeIn = ({ children }) => {
   );
 };
 
-const Counter = ({ value, suffix = "" }) => {
+const Counter = ({ value, suffix = "" }: { value: number; suffix?: string }) => {
   const [count, setCount] = useState(0);
   const [ref, inView] = useInView({ triggerOnce: true });
 
   useEffect(() => {
-    if (inView) {
-      let start = 0;
-      const end = parseFloat(value.replace(/,/g, ""));
-      const duration = 1000;
-      const stepTime = 20;
-      const increment = end / (duration / stepTime);
+    if (!inView) return;
 
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= end) {
-          setCount(end);
-          clearInterval(timer);
-        } else {
-          setCount(start);
-        }
-      }, stepTime);
-    }
+    let start = 0;
+    const end = value;
+    const duration = 1000;
+    const stepTime = 20;
+    const increment = end / (duration / stepTime);
+
+    const timer = setInterval(() => {
+      start += increment;
+
+      if (start >= end) {
+        setCount(end);
+        clearInterval(timer);
+      } else {
+        setCount(start);
+      }
+    }, stepTime);
+
+    return () => clearInterval(timer);
   }, [inView, value]);
 
   return (
@@ -145,11 +154,11 @@ export default function Home() {
               <p className="text-lg text-slate-200 mb-5">Devil's Saddle, Cagliari, Sardinia</p>
               <p className="text-sm text-slate-500 uppercase tracking-[0.15em] font-bold opacity-40">LUNAR DISTANCE</p>
               <p className="text-3xl text-[#FFB870] mb-5">
-                <Counter value="357264" /> km
+                <Counter value={357264} /> km
               </p>
               <p className="text-sm text-slate-500 uppercase tracking-[0.15em] font-bold opacity-40">ILLUMINATION</p>
               <p className="text-3xl text-[#FFB870]">
-                <Counter value="100" suffix=".0%" />
+                <Counter value={100} suffix=".0%" />
               </p>
             </div>
           </section>

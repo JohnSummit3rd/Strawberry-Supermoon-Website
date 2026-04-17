@@ -85,28 +85,31 @@ const stagger = {
   },
 };
 
-const Counter = ({ value, suffix = "" }) => {
+const Counter = ({ value, suffix = "" }: { value: number; suffix?: string }) => {
   const [count, setCount] = useState(0);
   const [ref, inView] = useInView({ triggerOnce: true });
 
   useEffect(() => {
-    if (inView) {
-      let start = 0;
-      const end = parseFloat(value.replace(/,/g, ""));
-      const duration = 1000;
-      const stepTime = 20;
-      const increment = end / (duration / stepTime);
+    if (!inView) return;
 
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= end) {
-          setCount(end);
-          clearInterval(timer);
-        } else {
-          setCount(start);
-        }
-      }, stepTime);
-    }
+    let start = 0;
+    const end = value;
+    const duration = 1000;
+    const stepTime = 20;
+    const increment = end / (duration / stepTime);
+
+    const timer = setInterval(() => {
+      start += increment;
+
+      if (start >= end) {
+        setCount(end);
+        clearInterval(timer);
+      } else {
+        setCount(start);
+      }
+    }, stepTime);
+
+    return () => clearInterval(timer);
   }, [inView, value]);
 
   return (
@@ -184,7 +187,7 @@ export default function OrbitalMechanicsPage() {
             </p>
 
             <p className={`${newsreader.className} text-2xl text-slate-50 mb-5`}>
-              <Counter value="6,371" /> km{" "}
+              <Counter value={6371} /> km{" "}
               <span className="text-slate-400 text-sm ml-1">
                 (NASA, 2026)
               </span>

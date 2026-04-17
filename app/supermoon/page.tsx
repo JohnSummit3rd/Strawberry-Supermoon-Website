@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useInView } from "react-intersection-observer";
 import { useState, useEffect } from "react";
 import References, { Reference } from "@/components/References";
+import type { Variants } from "framer-motion"
 
 const moonPageRefs: Reference[] = [
   {
@@ -56,12 +57,12 @@ const container = {
   },
 };
 
-const item = {
+const item: Variants = {
   hidden: { opacity: 0, y: 40 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.8, ease: "easeOut" },
+    transition: { duration: 0.8, ease: [0.25, 0.1, 0.25, 1] },
   },
 };
 
@@ -69,6 +70,7 @@ const fadeUp = {
   hidden: { opacity: 0, y: 60 },
   show: { opacity: 1, y: 0, transition: { duration: 0.8 } },
 };
+
 
 const staggerContainer = {
   hidden: {},
@@ -84,28 +86,31 @@ const cardItem = {
   show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6 } },
 };
 
-const Counter = ({ value, suffix = "" }) => {
+const Counter = ({ value, suffix = "" }: { value: number; suffix?: string }) => {
   const [count, setCount] = useState(0);
   const [ref, inView] = useInView({ triggerOnce: true });
 
   useEffect(() => {
-    if (inView) {
-      let start = 0;
-      const end = parseFloat(value.replace(/,/g, ""));
-      const duration = 1000;
-      const stepTime = 20;
-      const increment = end / (duration / stepTime);
+    if (!inView) return;
 
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= end) {
-          setCount(end);
-          clearInterval(timer);
-        } else {
-          setCount(start);
-        }
-      }, stepTime);
-    }
+    let start = 0;
+    const end = value;
+    const duration = 1000;
+    const stepTime = 20;
+    const increment = end / (duration / stepTime);
+
+    const timer = setInterval(() => {
+      start += increment;
+
+      if (start >= end) {
+        setCount(end);
+        clearInterval(timer);
+      } else {
+        setCount(start);
+      }
+    }, stepTime);
+
+    return () => clearInterval(timer);
   }, [inView, value]);
 
   return (
@@ -189,14 +194,14 @@ export default function FindingsPage() {
           >
             <motion.div variants={cardItem} className="bg-[#242628] p-10 w-[32%] flex flex-col items-center">
               <p className={`${newsreader.className} text-7xl text-[#FFB870] mb-5`}>
-                <Counter value="363,000" />
+                <Counter value={363000} />
               </p>
               <p className={`${inter.className} text-[#C6C6C9]`}>PERIGEE (KM)</p>
             </motion.div>
 
             <motion.div variants={cardItem} className="bg-[#242628] p-10 w-[32%] flex flex-col items-center">
               <p className={`${newsreader.className} text-7xl text-slate-50 mb-5`}>
-                <Counter value="405,500" />
+                <Counter value={405500} />
               </p>
               <p className={`${inter.className} text-[#C6C6C9]`}>APOGEE (KM)</p>
             </motion.div>
